@@ -19,7 +19,7 @@ subprojects {
     }
 
     dependencies {
-        "checkstyle"(project(":paper-checkstyle"))
+        "checkstyle"(project(":aurelion-checkstyle"))
     }
 }
 

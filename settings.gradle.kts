@@ -29,17 +29,31 @@ if (!file(".git").exists()) {
     error(errorText)
 }
 
-rootProject.name = "paper"
+rootProject.name = "Aurelion"
 
-for (name in listOf("paper-api", "paper-server")) {
-    include(name)
-    file(name).mkdirs()
-}
+include("aurelion-api")
+project(":aurelion-api").projectDir = file("aurelion-api")
 
-include("paper-checkstyle")
+include("aurelion-server")
+project(":aurelion-server").projectDir = file("aurelion-server")
+
+include("aurelion-checkstyle")
+project(":aurelion-checkstyle").projectDir = file("aurelion-checkstyle")
 
 optionalInclude("test-plugin")
-optionalInclude("paper-generator")
+
+optionalInclude("aurelion-generator") {
+    projectDir = file("aurelion-generator")
+}
+// for (name in listOf("paper-api", "paper-server")) {
+//     include(name)
+//     file(name).mkdirs()
+// }
+//
+// include("paper-checkstyle")
+//
+// optionalInclude("test-plugin")
+// optionalInclude("paper-generator")
 
 fun optionalInclude(name: String, op: (ProjectDescriptor.() -> Unit)? = null) {
     val settingsFile = file("$name.settings.gradle.kts")

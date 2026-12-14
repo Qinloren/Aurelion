@@ -23,6 +23,11 @@ paperweight {
     minecraftVersion = providers.gradleProperty("mcVersion")
     gitFilePatches = false
 
+    paper {
+        paperServerDir.set(
+            rootProject.layout.projectDirectory.dir("aurelion-server")
+        )
+    }
     //updatingMinecraft {
     //    oldPaperCommit = "26e0e6344fe7625e70cdf32b89e7aea11d6fb3b2"
     //}
@@ -109,7 +114,7 @@ abstract class MockitoAgentProvider : CommandLineArgumentProvider {
 }
 
 dependencies {
-    implementation(project(":paper-api"))
+    implementation(project(":aurelion-api"))
     implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
     implementation("ca.spottedleaf.leafpile:common")
     implementation("ca.spottedleaf.leafpile:concurrentutil")
@@ -164,18 +169,19 @@ tasks.jar {
         val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
         attributes(
             "Main-Class" to "org.bukkit.craftbukkit.Main",
-            "Implementation-Title" to "Paper",
+            "Implementation-Title" to "Aurelion",
             "Implementation-Version" to implementationVersion,
-            "Implementation-Vendor" to date,
-            "Specification-Title" to "Paper",
+            "Implementation-Vendor" to "Aurelion Team",
+            "Specification-Title" to "Aurelion",
             "Specification-Version" to project.version,
-            "Specification-Vendor" to "Paper Team",
+            "Specification-Vendor" to "Aurelion Team",
             "Brand-Id" to "papermc:paper",
-            "Brand-Name" to "Paper",
+            "Brand-Name" to "Aurelion",
             "Build-Number" to (build ?: ""),
             "Build-Time" to buildTime.toString(),
             "Git-Branch" to gitBranch,
             "Git-Commit" to gitHash,
+            "Git-Commit-Date" to date,
         )
         for (tld in setOf("net", "com", "org")) {
             attributes("$tld/bukkit", "Sealed" to true)
@@ -323,4 +329,27 @@ fill {
             }
         }
     }
+}
+
+// Aurelion Distribution
+
+val aurelionDistributionVersion = project.version.toString()
+
+val aurelionPaperclipNamePattern =
+    "^paper-paperclip-${Regex.escape(aurelionDistributionVersion)}\\.jar$"
+
+tasks.register<Copy>("createAurelionDistributionJar") {
+    group = "build"
+    description = "Creates the Aurelion server distribution."
+
+    dependsOn(tasks.createPaperclipJar)
+
+    from(tasks.createPaperclipJar.flatMap { it.outputZip })
+
+    into(layout.buildDirectory.dir("distributions"))
+
+    rename(
+        aurelionPaperclipNamePattern,
+        "Aurelion-$aurelionDistributionVersion.jar"
+    )
 }

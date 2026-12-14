@@ -103,7 +103,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.0.3")
 
     // checkstyle
-    checkstyle(project(":paper-checkstyle"))
+    checkstyle(project(":aurelion-checkstyle"))
 }
 
 val generatedDir: java.nio.file.Path = layout.projectDirectory.dir("src/generated/java").asFile.toPath()
@@ -145,6 +145,11 @@ configurations {
 
 configure<PublishingExtension> {
     publications.create<MavenPublication>("maven") {
+        // Aurelion Maven coordinates
+        groupId = "com.zeeyeh.aurelion"
+        artifactId = "aurelion-api"
+        version = project.version.toString()
+
         // For Brigadier API
         outgoingVariants.forEach {
             suppressPomMetadataWarningsFor(it)
@@ -253,4 +258,10 @@ val scanJarForBadCalls = tasks.register<io.papermc.paperweight.tasks.ScanJarForB
 }
 tasks.check {
     dependsOn(scanJarForBadCalls)
+}
+
+
+tasks.withType<org.gradle.api.tasks.javadoc.Javadoc>().configureEach {
+    (options as org.gradle.external.javadoc.StandardJavadocDocletOptions)
+        .addBooleanOption("Xdoclint:all,-missing", true)
 }
