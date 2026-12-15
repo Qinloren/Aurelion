@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "aurelion_fabric_smoke",
+  "version": "1.0.0",
+  "name": "Aurelion Fabric smoke test",
+  "environment": "server",
+  "entrypoints": {
+    "preLaunch": [
+      "com.zeeyeh.aurelion.smoketest.FabricSmoke"
+    ],
+    "main": [
+      "com.zeeyeh.aurelion.smoketest.FabricSmoke"
+    ],
+    "server": [
+      "com.zeeyeh.aurelion.smoketest.FabricSmoke"
+    ]
+  },
+  "mixins": [
+    "aurelion-smoke.mixins.json"
+  ],
+  "depends": {
+    "minecraft": "26.4",
+    "fabricloader": ">=0.20.1",
+    "java": ">=25"
+  }
+}
