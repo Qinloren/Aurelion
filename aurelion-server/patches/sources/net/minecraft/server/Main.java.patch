@@ -12,7 +12,7 @@
          OptionParser parser = new OptionParser();
          OptionSpec<Void> nogui = parser.accepts("nogui");
          OptionSpec<Void> initSettings = parser.accepts("initSettings", "Initializes 'server.properties' and 'eula.txt', then quits");
-@@ -93,43 +_,102 @@
+@@ -93,43 +_,105 @@
                  parser.printHelpOn(System.err);
                  return;
              }
@@ -36,6 +36,9 @@
              Bootstrap.bootStrap();
              Bootstrap.validate();
              Util.startTimerHackThread();
++            // Aurelion start - Fabric lifecycle (before server properties and datapacks)
++            com.zeeyeh.aurelion.hybrid.loader.fabric.FabricRuntime.initializeMods();
++            // Aurelion end - Fabric lifecycle
              Path settingsFile = Paths.get("server.properties");
 -            DedicatedServerSettings settings = new DedicatedServerSettings(settingsFile);
 +            DedicatedServerSettings settings = new DedicatedServerSettings(options); // CraftBukkit - CLI argument support
@@ -212,9 +215,12 @@
                          thread,
                          access,
                          packRepository,
-@@ -221,17 +_,35 @@
+@@ -221,17 +_,38 @@
                          notificationManager
                      );
++                    // Aurelion start - Fabric game instance
++                    com.zeeyeh.aurelion.hybrid.loader.fabric.FabricRuntime.bindServer(server);
++                    // Aurelion end - Fabric game instance
                      notificationManager.setServer(server);
 +                    /*
                      server.setPort(options.valueOf(port));

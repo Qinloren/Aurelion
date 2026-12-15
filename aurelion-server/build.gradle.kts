@@ -113,7 +113,15 @@ abstract class MockitoAgentProvider : CommandLineArgumentProvider {
     }
 }
 
+// Repositories are resolved in the consuming project as well.
+repositories {
+    maven("https://maven.fabricmc.net/")
+    mavenCentral()
+}
+
 dependencies {
+    // Aurelion: launcher and Fabric implementation must have a separate CodeSource.
+    implementation(project(":aurelion-loader"))
     implementation(project(":aurelion-api"))
     implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
     implementation("ca.spottedleaf.leafpile:common")
@@ -251,7 +259,10 @@ fun TaskContainer.registerRunTask(
     block: JavaExec.() -> Unit
 ): TaskProvider<JavaExec> = register<JavaExec>(name) {
     group = "runs"
-    mainClass.set("org.bukkit.craftbukkit.Main")
+    // Aurelion start - 修改启动入口类
+    // mainClass.set("org.bukkit.craftbukkit.Main")
+    mainClass.set("com.zeeyeh.aurelion.hybrid.bootstrap.AurelionLauncher")
+    // Aurelion end - 修改启动入口类
     standardInput = System.`in`
     workingDir = rootProject.layout.projectDirectory
         .dir(providers.gradleProperty("paper.runWorkDir").getOrElse("run"))
@@ -278,6 +289,9 @@ fun TaskContainer.registerRunTask(
     // args("--nogui")
     // Aurelion start - 独立世界存档目录
     args("--world-dir=worlds")
+    systemProperty("fabric.gameVersion", providers.gradleProperty("mcVersion").get())
+    systemProperty("fabric.development", false)
+    systemProperty("fabric.noGui", true)
     // Aurelion end
     systemProperty("net.kyori.adventure.text.warnWhenLegacyFormattingDetected", true)
     if (providers.gradleProperty("paper.runDisableWatchdog").getOrElse("false") == "true") {
@@ -361,4 +375,10 @@ tasks.register<Copy>("createAurelionDistributionJar") {
         aurelionPaperclipNamePattern,
         "Aurelion-$aurelionDistributionVersion.jar"
     )
+}
+
+// Keep the existing verification task name for IDEA users.
+tasks.register("verifyFabricLoader") {
+    group = "verification"
+    dependsOn(":aurelion-loader:verifyFabricLoader")
 }

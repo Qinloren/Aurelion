@@ -37,6 +37,8 @@ project(":aurelion-api").projectDir = file("aurelion-api")
 include("aurelion-server")
 project(":aurelion-server").projectDir = file("aurelion-server")
 
+include("aurelion-loader")
+
 include("aurelion-checkstyle")
 project(":aurelion-checkstyle").projectDir = file("aurelion-checkstyle")
 
