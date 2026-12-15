@@ -2,8 +2,11 @@ package org.bukkit.craftbukkit;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import com.zeeyeh.aurelion.config.AurelionRuntimeConfig;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.util.PathConverter;
@@ -22,6 +25,17 @@ public class Main {
     // Paper end - Reset loggers after shutdown
 
     public static void main(String[] args) {
+        // Aurelion start - 初始化运行配置
+        final AurelionRuntimeConfig runtimeConfig = AurelionRuntimeConfig.initialize();
+        runtimeConfig.initializeDirectories();
+        final Path logsDirectory = runtimeConfig.logsDirectory();
+        try {
+            Files.createDirectories(logsDirectory);
+        } catch (IOException exception) {
+            throw new IllegalStateException("无法创建 Aurelion 日志目录: " + logsDirectory, exception);
+        }
+        System.setProperty("aurelion.logsDir", logsDirectory.toAbsolutePath().normalize().toString());
+        // Aurelion end - 初始化运行配置
         if (System.getProperty("jdk.nio.maxCachedBufferSize") == null) System.setProperty("jdk.nio.maxCachedBufferSize", "262144"); // Paper - cap per-thread NIO cache size; https://www.evanjones.ca/java-bytebuffer-leak.html
 
         if (System.getProperty("joml.nounsafe") == null) {
@@ -30,132 +44,135 @@ public class Main {
 
         OptionParser parser = new OptionParser() {
             {
-                this.acceptsAll(asList("?", "help"), "Show the help");
+                this.acceptsAll(asList("?", "help"), "显示帮助");
 
-                this.acceptsAll(asList("c", "config"), "Properties file to use")
+                this.acceptsAll(asList("c", "config"), "指定配置文件")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("server.properties"))
-                        .describedAs("Properties file");
+                        .defaultsTo(AurelionRuntimeConfig.get().configDirectory().resolve("server.properties").toFile())
+                        .describedAs("配置属性文件");
 
-                this.acceptsAll(asList("P", "plugins"), "Plugin directory to use")
+                this.acceptsAll(asList("P", "plugins"), "配置插件目录")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("plugins"))
-                        .describedAs("Plugin directory");
+                        .defaultsTo(runtimeConfig.pluginsDirectory().toFile())
+                        .describedAs("插件目录");
 
-                this.acceptsAll(asList("h", "host", "server-ip"), "Host to listen on")
+                this.acceptsAll(asList("h", "host", "server-ip"), "监听的服务器Ip")
                         .withRequiredArg()
                         .ofType(String.class)
-                        .describedAs("Hostname or IP");
+                        .describedAs("服务器主机名或Ip");
 
-                this.acceptsAll(asList("W", "world-dir", "universe", "world-container"), "World container")
+                this.acceptsAll(asList("W", "world-dir", "universe", "world-container"), "配置世界目录")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("."))
-                        .describedAs("Directory containing worlds");
+                        .defaultsTo(runtimeConfig.worldsDirectory().toFile())
+                        .describedAs("存放世界的目录");
 
-                this.acceptsAll(asList("w", "world", "level-name"), "World name")
+                this.acceptsAll(asList("w", "world", "level-name"), "配置世界名称")
                         .withRequiredArg()
                         .ofType(String.class)
-                        .describedAs("World name");
+                        .describedAs("世界名称");
 
-                this.acceptsAll(asList("p", "port", "server-port"), "Port to listen on")
+                this.acceptsAll(asList("p", "port", "server-port"), "配置监听的服务器端口")
                         .withRequiredArg()
                         .ofType(Integer.class)
-                        .describedAs("Port");
+                        .describedAs("服务器端口");
 
-                this.accepts("serverId", "Server ID")
+                this.accepts("serverId", "配置服务器Id")
                         .withRequiredArg();
 
-                this.accepts("jfrProfile", "Enable JFR profiling");
+                this.accepts("jfrProfile", "启用JFR分析");
 
-                this.accepts("pidFile", "pid File")
+                this.accepts("pidFile", "配置PID文件")
                         .withRequiredArg()
                         .withValuesConvertedBy(new PathConverter());
 
-                this.acceptsAll(asList("o", "online-mode"), "Whether to use online authentication")
+                this.acceptsAll(asList("o", "online-mode"), "配置是否启用正版验证")
                         .withRequiredArg()
                         .ofType(Boolean.class)
-                        .describedAs("Authentication");
+                        .describedAs("正版验证");
 
-                this.acceptsAll(asList("s", "size", "max-players"), "Maximum amount of players")
+                this.acceptsAll(asList("s", "size", "max-players"), "配置最大玩家数")
                         .withRequiredArg()
                         .ofType(Integer.class)
-                        .describedAs("Server size");
+                        .describedAs("最大玩家数");
 
-                this.acceptsAll(asList("b", "bukkit-settings"), "File for bukkit settings")
+                final Path configDirectory = runtimeConfig.configDirectory();
+                this.acceptsAll(asList("b", "bukkit-settings"), "配置 bukkit 配置文件")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("bukkit.yml"))
-                        .describedAs("Yml file");
+                        .defaultsTo(configDirectory.resolve("bukkit.yml").toFile())
+                        .describedAs("bukkit.yml 配置文件");
 
-                this.acceptsAll(asList("C", "commands-settings"), "File for command settings")
+                this.acceptsAll(asList("C", "commands-settings"), "配置 commands 配置文件")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("commands.yml"))
-                        .describedAs("Yml file");
+                        .defaultsTo(configDirectory.resolve("commands.yml").toFile())
+                        .describedAs("commands.yml 配置文件");
 
-                this.accepts("forceUpgrade", "Whether to force a world upgrade");
-                this.accepts("eraseCache", "Whether to force cache erase during world upgrade");
-                this.accepts("recreateRegionFiles", "Whether to recreate region files during world upgrade");
-                this.accepts("safeMode", "Loads level with vanilla datapack only"); // Paper
-                this.accepts("nogui", "Disables the graphical console");
+                this.accepts("forceUpgrade", "是否强制升级");
+                this.accepts("eraseCache", "是否在世界升级是强制清除缓存");
+                this.accepts("recreateRegionFiles", "在世界升级期间是否重新生成区域文件");
+                this.accepts("safeMode", "是否仅加载啊原版数据表"); // Paper
+                // Aurelion start - 去除 nogui 配置项
+                // this.accepts("nogui", "Disables the graphical console");
+                // Aurelion end - 去除 nogui 配置项
+                this.accepts("nojline", "是否禁用JLine 并模拟原生控制台");
 
-                this.accepts("nojline", "Disables jline and emulates the vanilla console");
+                this.accepts("noconsole", "是否禁用控制台");
 
-                this.accepts("noconsole", "Disables the console");
+                this.acceptsAll(asList("v", "version"), "显示CraftBukkit版本");
 
-                this.acceptsAll(asList("v", "version"), "Show the CraftBukkit Version");
+                this.accepts("demo", "演示模式");
 
-                this.accepts("demo", "Demo mode");
+                this.accepts("bonusChest", "是否启用奖励宝箱");
 
-                this.accepts("bonusChest", "Enable the bonus chest");
-
-                this.accepts("initSettings", "Only create configuration files and then exit"); // SPIGOT-5761: Add initSettings option
+                this.accepts("initSettings", "创建配置文件后退出"); // SPIGOT-5761: Add initSettings option
 
                 // Paper start - export-config-docs option
-                this.accepts("export-config-docs", "Write the Paper configuration docs to the given directory, then exit")
+                this.accepts("export-config-docs", "导出 paper 配置文档至指定目录后退出")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .describedAs("Directory");
+                        .describedAs("目录路径");
                 // Paper end - export-config-docs option
 
-                this.acceptsAll(asList("S", "spigot-settings"), "File for spigot settings")
+                this.acceptsAll(asList("S", "spigot-settings"), "配置 spigot 配置文件")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("spigot.yml"))
-                        .describedAs("Yml file");
+                        .defaultsTo(configDirectory.resolve("spigot.yml").toFile())
+                        .describedAs("spigot.yml配置文件");
 
-                this.acceptsAll(asList("paper-dir", "paper-settings-directory"), "Directory for Paper settings")
+                this.acceptsAll(asList("paper-dir", "paper-settings-directory"), "配置 paper 配置目录")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File(io.papermc.paper.configuration.PaperConfigurations.CONFIG_DIR))
-                        .describedAs("Config directory");
+                        // .defaultsTo(new File(io.papermc.paper.configuration.PaperConfigurations.CONFIG_DIR))
+                        .defaultsTo(configDirectory.resolve("paper").toFile())
+                        .describedAs("配置目录路径");
 
-                this.acceptsAll(asList("paper", "paper-settings"), "File for Paper settings")
+                this.acceptsAll(asList("paper", "paper-settings"), "配置 paper 配置文件")
                         .withRequiredArg()
                         .ofType(File.class)
-                        .defaultsTo(new File("paper.yml"))
-                        .describedAs("Yml file");
+                        .defaultsTo(configDirectory.resolve("paper.yml").toFile())
+                        .describedAs("paper.yml 配置文件");
 
-                this.acceptsAll(asList("add-plugin", "add-extra-plugin-jar"), "Specify paths to extra plugin jars to be loaded in addition to those in the plugins folder. This argument can be specified multiple times, once for each extra plugin jar path.")
-                        .withRequiredArg()
-                        .ofType(File.class)
-                        .defaultsTo(new File[] {})
-                        .describedAs("Jar file");
-
-                this.acceptsAll(asList("add-plugin-dir", "add-extra-plugin-dir"), "Specify paths to extra plugin directories to be loaded in addition to the plugins folder. This argument can be specified multiple times, once for each extra plugin dir path.")
+                this.acceptsAll(asList("add-plugin", "add-extra-plugin-jar"), "指定除 plugins 文件夹中的 JAR 文件外还需加载的额外插件 JAR 文件路径。此参数可多次指定，每个额外插件 JAR 文件路径对应一次。")
                         .withRequiredArg()
                         .ofType(File.class)
                         .defaultsTo(new File[] {})
-                        .describedAs("Plugin directory");
+                        .describedAs("插件 jar 文件");
 
-                this.accepts("server-name", "Name of the server")
+                this.acceptsAll(asList("add-plugin-dir", "add-extra-plugin-dir"), "指定除插件文件夹外还需加载的额外插件目录路径。该参数可多次指定，每个额外插件目录路径对应一次。")
+                        .withRequiredArg()
+                        .ofType(File.class)
+                        .defaultsTo(new File[] {})
+                        .describedAs("插件目录");
+
+                this.accepts("server-name", "配置服务器名称")
                         .withRequiredArg()
                         .ofType(String.class)
                         .defaultsTo("Unknown Server")
-                        .describedAs("Name");
+                        .describedAs("名称");
             }
         };
 

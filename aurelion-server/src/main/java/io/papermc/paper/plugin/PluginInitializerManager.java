@@ -92,7 +92,7 @@ public class PluginInitializerManager {
     }
 
     public static void load(OptionSet optionSet) throws Exception {
-        LOGGER.info("Initializing plugins...");
+        LOGGER.info("【插件】正在初始化插件...");
         io.papermc.paper.plugin.PluginInitializerManager pluginSystem = io.papermc.paper.plugin.PluginInitializerManager.init(optionSet);
 
         // Register the default plugin directory
@@ -119,7 +119,7 @@ public class PluginInitializerManager {
             });
         });
         final int total = paperPluginNames.size() + legacyPluginNames.size();
-        LOGGER.info("Initialized {} plugin{}", total, total == 1 ? "" : "s");
+        LOGGER.info("【插件】已初始化 {} 个插件", total);
         if (!paperPluginNames.isEmpty()) {
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.info("Paper plugins ({}):\n - {}", paperPluginNames.size(), String.join("\n - ", paperPluginNames));

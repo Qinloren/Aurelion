@@ -70,7 +70,8 @@ public final class FMA {
         }
 
         private static boolean report(final boolean supported, final String reason) {
-            LOGGER.info("FMA supported: " + supported + " (" + reason + ")");
+            // LOGGER.info("FMA supported: " + supported + " (" + reason + ")");
+            LOGGER.info("【启动】FMA支持状态: " + supported + " (" + reason + ")");
             return supported;
         }
 

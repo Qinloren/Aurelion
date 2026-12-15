@@ -38,22 +38,24 @@ public final class PaperBootstrap {
         final ServerBuildInfo bi = ServerBuildInfo.buildInfo();
         return List.of(
             String.format(
-                "Running Java %s (%s %s; %s %s) on %s %s (%s)",
+                "【环境】在 %s %s (%s) 上运行 Java %s (%s %s; %s %s)",
+                osName,
+                osVersion,
+                osArch,
                 javaSpecVersion,
                 javaVmName,
                 javaVmVersion,
                 javaVendor,
-                javaVendorVersion,
-                osName,
-                osVersion,
-                osArch
+                javaVendorVersion
             ),
+            // AureLion start - 禁用不必要的输出
             String.format(
-                "Loading %s %s for Minecraft %s",
+                "【启动】正在启动运行在 %s %s 上的 Minecraft %s",
                 bi.brandName(),
                 bi.asString(ServerBuildInfo.StringRepresentation.VERSION_FULL),
                 bi.minecraftVersionId()
             )
+            // Aurelion end - 禁用不必要的输出
         );
     }
 }

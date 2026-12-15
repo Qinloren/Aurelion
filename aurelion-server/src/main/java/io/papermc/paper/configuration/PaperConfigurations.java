@@ -107,7 +107,7 @@ public class PaperConfigurations extends Configurations<GlobalConfiguration, Wor
     static final String GLOBAL_CONFIG_FILE_NAME = "paper-global.yml";
     static final String WORLD_DEFAULTS_CONFIG_FILE_NAME = "paper-world-defaults.yml";
     static final String WORLD_CONFIG_FILE_NAME = "paper-world.yml";
-    public static final String CONFIG_DIR = "config";
+    public static final String CONFIG_DIR = "config/paper";
 
     private static final String GLOBAL_HEADER = String.format("""
             This is the global configuration file for Paper.

@@ -113,7 +113,7 @@ public final class Bukkit {
 
         Bukkit.server = server;
         // Paper start - add git information
-        server.getLogger().info(getVersionMessage());
+        server.getLogger().info("【启动】" + getVersionMessage());
     }
     /**
       * Gets message describing the version server is running.
@@ -123,7 +123,8 @@ public final class Bukkit {
     @NotNull
     public static String getVersionMessage() {
         final io.papermc.paper.ServerBuildInfo version = io.papermc.paper.ServerBuildInfo.buildInfo();
-        return "This server is running " + getName() + " version " + version.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL) + " (Implementing API version " + getBukkitVersion() + ")";
+        // return "This server is running " + getName() + " version " + version.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL) + " (Implementing API version " + getBukkitVersion() + ")";
+        return "此服务器正在运行 " + getName() + " " + version.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL) + " 实现 (" + getBukkitVersion() + ") API version";
         // Paper end
     }
 

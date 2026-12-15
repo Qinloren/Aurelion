@@ -69,7 +69,7 @@ public class PaperVersionFetcher implements VersionFetcher {
 
         final OptionalInt buildNumber = BUILD_INFO.buildNumber();
         if (buildNumber.isEmpty() && BUILD_INFO.gitCommit().isEmpty()) {
-            COMPONENT_LOGGER.warn(text("*** You are running a development version without access to version information ***"));
+            COMPONENT_LOGGER.warn(text("*** 您正在运行开发版本，无法获取版本信息 ***"));
         } else {
             final Optional<MinecraftVersionFetcher> apiResult = fetchMinecraftVersionList();
             if (buildNumber.isPresent()) {

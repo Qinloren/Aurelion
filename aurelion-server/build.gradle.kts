@@ -261,7 +261,13 @@ fun TaskContainer.registerRunTask(
         @Suppress("UnstableApiUsage")
         vendor.set(JvmVendorSpec.JETBRAINS)
     })
-    jvmArgs("-XX:+AllowEnhancedClassRedefinition", "--enable-native-access=ALL-UNNAMED")
+    jvmArgs(
+        "-XX:+AllowEnhancedClassRedefinition",
+        "--enable-native-access=ALL-UNNAMED",
+        "-Dfile.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8",
+        "-Dstderr.encoding=UTF-8"
+        )
 
     if (rootProject.childProjects["test-plugin"] != null) {
         val testPluginJar = rootProject.project(":test-plugin").tasks.jar.flatMap { it.archiveFile }
@@ -269,7 +275,10 @@ fun TaskContainer.registerRunTask(
         args("-add-plugin=${testPluginJar.get().asFile.absolutePath}")
     }
 
-    args("--nogui")
+    // args("--nogui")
+    // Aurelion start - 独立世界存档目录
+    args("--world-dir=worlds")
+    // Aurelion end
     systemProperty("net.kyori.adventure.text.warnWhenLegacyFormattingDetected", true)
     if (providers.gradleProperty("paper.runDisableWatchdog").getOrElse("false") == "true") {
         systemProperty("disable.watchdog", true)

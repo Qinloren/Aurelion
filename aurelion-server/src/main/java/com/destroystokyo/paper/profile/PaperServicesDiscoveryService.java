@@ -32,7 +32,7 @@ public class PaperServicesDiscoveryService extends MinecraftServicesDiscoverySer
         final Environment environment,
         final String clientVersion
     ) {
-        LOGGER.info("Environment: {}", environment);
+        LOGGER.info("【环境】当前环境: {}", environment);
         return new PaperServicesDiscoveryService(
             proxy,
             servicesKeySetEnabled,

@@ -41,7 +41,9 @@ public final class SparksFly {
     public SparksFly(final Server server) {
         this.mainThreadTaskQueue = new ConcurrentLinkedQueue<>();
         this.logger = Logger.getLogger(ID);
-        this.logger.log(Level.INFO, "This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling");
+        // Aurelon start - 禁用 paper spark 分析工具提示
+        // this.logger.log(Level.INFO, "This server bundles the spark profiler. For more information please visit https://docs.papermc.io/paper/profiling");
+        // Aurelon end - 禁用 paper spark 分析工具提示
         this.spark = PaperSparkModule.create(Compatibility.VERSION_1_0, server, this.logger, new PaperScheduler() {
             @Override
             public void executeAsync(final Runnable runnable) {
@@ -119,6 +121,7 @@ public final class SparksFly {
 
     private void enable() {
         if (!this.enabled) {
+            this.logger.info("【启动】正在初始化性能监控组件 Spark...");
             if (GlobalConfiguration.get().spark.enabled) {
                 this.enabled = true;
                 this.spark.enable();

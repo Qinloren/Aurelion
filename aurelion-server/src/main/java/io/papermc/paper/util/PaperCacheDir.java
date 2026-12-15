@@ -4,11 +4,12 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.zeeyeh.aurelion.config.AurelionRuntimeConfig;
 import org.slf4j.Logger;
 
 public final class PaperCacheDir {
 
-    private static final Path PATH = Path.of(".paper");
+    private static final Path PATH = AurelionRuntimeConfig.get().cacheDirectory().resolve(".paper");
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static Path get() {

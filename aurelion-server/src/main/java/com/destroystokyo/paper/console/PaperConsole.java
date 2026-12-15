@@ -18,6 +18,7 @@ import org.bukkit.craftbukkit.Main;
 import org.bukkit.craftbukkit.command.ConsoleCommandCompleter;
 import org.jline.reader.LineReader;
 import org.jline.reader.LineReaderBuilder;
+import org.slf4j.event.Level;
 
 public final class PaperConsole {
 
@@ -27,6 +28,7 @@ public final class PaperConsole {
     private final PearlConsole console;
 
     public PaperConsole(DedicatedServer server) {
+        LOGGER.info("【启动】正在初始化服务器控制台...");
         this.server = server;
         final PearlConsole.Builder builder = PearlConsole.builder()
             .logger(LOGGER)

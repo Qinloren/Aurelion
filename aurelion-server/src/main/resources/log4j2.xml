@@ -1,46 +1,69 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Configuration status="WARN" shutdownHook="disable">
+
     <Appenders>
-        <Queue name="ServerGuiConsole">
-            <PatternLayout pattern="[%d{HH:mm:ss} %level]: %msg{nolookups}%n" />
-        </Queue>
+
+        <!-- Aurelion Terminal Console -->
         <PearlConsole name="TerminalConsole">
             <PatternLayout>
-                <PearlLoggerNamePatternSelector defaultPattern="%pearlHighlight{[%d{HH:mm:ss} %level]: [%logger] %msg%n%xEx{full}}">
-                    <!-- Log root, Minecraft, Mojang and Bukkit loggers without prefix -->
-                    <!-- Disable prefix for various plugins that bypass the plugin logger -->
-                    <PatternMatch key=",net.minecraft.,Minecraft,com.mojang.,com.sk89q.,ru.tehkode.,Minecraft.AWE"
-                                  pattern="%pearlHighlight{[%d{HH:mm:ss} %level]: %msg%n%xEx{full}}" />
+                <PearlLoggerNamePatternSelector
+                    defaultPattern="%pearlHighlight{[%d{HH:mm:ss} %level]: %msg%n%xEx{full}}">
+
+                    <!-- Preserve logger prefixes for third-party plugins -->
+                    <PatternMatch
+                        key=",net.minecraft.,Minecraft,com.mojang.,com.sk89q.,ru.tehkode.,Minecraft.AWE"
+                        pattern="%pearlHighlight{[%d{HH:mm:ss} %level]: %msg%n%xEx{full}}" />
+
                 </PearlLoggerNamePatternSelector>
             </PatternLayout>
         </PearlConsole>
-        <RollingRandomAccessFile name="File" fileName="logs/latest.log" filePattern="logs/%d{yyyy-MM-dd}-%i.log.gz">
+
+        <!-- Aurelion Log File -->
+        <RollingRandomAccessFile
+            name="File"
+            fileName="${sys:aurelion.logsDir:-logs}/latest.log"
+            filePattern="${sys:aurelion.logsDir:-logs}/%d{yyyy-MM-dd}-%i.log.gz">
+
             <PatternLayout>
-                <PearlLoggerNamePatternSelector defaultPattern="[%d{HH:mm:ss}] [%t/%level]: [%logger] %pearlStripAnsi{%msg}%n%xEx{full}">
-                    <!-- Log root, Minecraft, Mojang and Bukkit loggers without prefix -->
-                    <!-- Disable prefix for various plugins that bypass the plugin logger -->
-                    <PatternMatch key=",net.minecraft.,Minecraft,com.mojang.,com.sk89q.,ru.tehkode.,Minecraft.AWE"
-                                  pattern="[%d{HH:mm:ss}] [%t/%level]: %pearlStripAnsi{%msg}%n%xEx{full}" />
+                <PearlLoggerNamePatternSelector
+                    defaultPattern="[%d{HH:mm:ss}] [%t/%level]: [%logger] %pearlStripAnsi{%msg}%n%xEx{full}">
+
+                    <!-- Preserve logger prefixes for third-party plugins -->
+                    <PatternMatch
+                        key=",net.minecraft.,Minecraft,com.mojang.,com.sk89q.,ru.tehkode.,Minecraft.AWE"
+                        pattern="[%d{HH:mm:ss}] [%t/%level]: %pearlStripAnsi{%msg}%n%xEx{full}" />
+
                 </PearlLoggerNamePatternSelector>
             </PatternLayout>
+
             <Policies>
                 <TimeBasedTriggeringPolicy />
                 <OnStartupTriggeringPolicy />
             </Policies>
+
             <DefaultRolloverStrategy max="1000"/>
+
         </RollingRandomAccessFile>
+
+        <!-- Asynchronous logging -->
         <Async name="Async">
             <AppenderRef ref="File"/>
             <AppenderRef ref="TerminalConsole" level="info"/>
-            <AppenderRef ref="ServerGuiConsole" level="info"/>
         </Async>
+
     </Appenders>
+
     <Loggers>
         <Root level="info">
-            <filters>
-                <MarkerFilter marker="NETWORK_PACKETS" onMatch="DENY" onMismatch="NEUTRAL" />
-            </filters>
+            <Filters>
+                <MarkerFilter
+                    marker="NETWORK_PACKETS"
+                    onMatch="DENY"
+                    onMismatch="NEUTRAL" />
+            </Filters>
+
             <AppenderRef ref="Async"/>
         </Root>
     </Loggers>
+
 </Configuration>
